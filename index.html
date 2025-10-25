@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header">
+  <h1>Book Category & Price Prediction</h1>
+  <p>Enter book details to predict category, price, and cluster assignment</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-calculator"></i>
+    <h2>Enter Book Details</h2>
+  </div>
+  <form method="POST" action="/predict">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="book_ratings"><i class="fas fa-star"></i> Book Rating</label>
+        <input type="number" step="0.1" min="0" max="5" name="book_ratings" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="book_review"><i class="fas fa-comment-alt"></i> Number of Reviews</label>
+        <input type="number" name="book_review" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="book_mrp"><i class="fas fa-tag"></i> MRP (₹)</label>
+        <input type="number" name="book_mrp" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="book_discount"><i class="fas fa-percentage"></i> Discount (%)</label>
+        <input type="number" step="0.1" name="book_discount" class="form-control" required>
+      </div>
+    </div>
+    <button type="submit" class="btn">
+      <i class="fas fa-bolt"></i> Predict
+    </button>
+  </form>
+
+  {% if result %}
+  <div class="result-card">
+    <h3><i class="fas fa-chart-bar"></i> Prediction Results</h3>
+    <div class="result-item">
+      <span class="result-label">Predicted Category:</span>
+      <span class="result-value">{{ result.predicted_category }}</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Predicted Price:</span>
+      <span class="result-value">₹{{ result.predicted_price }}</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Cluster ID:</span>
+      <span class="result-value cluster-badge cluster-{{ result.cluster_id }}">Cluster {{ result.cluster_id }}</span>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

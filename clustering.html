@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-header">
+  <h1>Product Clustering Dashboard</h1>
+  <p>Discover book segments based on pricing, ratings, and discount patterns</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-project-diagram"></i>
+    <h2>Enter Book Details for Clustering</h2>
+  </div>
+  <form method="POST" action="/cluster_predict">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="book_prices"><i class="fas fa-indian-rupee-sign"></i> Book Price (₹)</label>
+        <input type="number" name="book_prices" class="form-control" required step="0.1">
+      </div>
+      <div class="form-group">
+        <label for="book_ratings"><i class="fas fa-star"></i> Book Rating</label>
+        <input type="number" step="0.1" min="0" max="5" name="book_ratings" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="book_review"><i class="fas fa-comment-alt"></i> Number of Reviews</label>
+        <input type="number" name="book_review" class="form-control" required>
+      </div>
+      <div class="form-group">
+        <label for="book_mrp"><i class="fas fa-tag"></i> MRP (₹)</label>
+        <input type="number" name="book_mrp" class="form-control" required step="0.1">
+      </div>
+      <div class="form-group">
+        <label for="book_discount"><i class="fas fa-percentage"></i> Discount (%)</label>
+        <input type="number" step="0.1" name="book_discount" class="form-control" required>
+      </div>
+    </div>
+    <button type="submit" class="btn">
+      <i class="fas fa-search"></i> Get Cluster
+    </button>
+  </form>
+
+  {% if cluster_id is defined %}
+  <div class="result-card">
+    <h3><i class="fas fa-puzzle-piece"></i> Cluster Result</h3>
+    <div class="result-item">
+      <span class="result-label">Cluster ID:</span>
+      <span class="result-value cluster-badge cluster-{{ cluster_id }}">Cluster {{ cluster_id }}</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Cluster Type:</span>
+      <span class="result-value">{{ cluster_label }}</span>
+    </div>
+    
+    <!-- Interpretation Section -->
+    <div class="interpretation-section" style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.5);">
+      <h4 style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; color: var(--primary-dark);">
+        <i class="fas fa-chart-line"></i> Business Interpretation
+      </h4>
+      
+      {% if cluster_id == 0 %}
+      <div class="interpretation-content">
+        <p><strong>Deeply Discounted / Blockbuster Titles</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>High discount strategy books</li>
+          <li>Focus on volume sales</li>
+          <li>Competitive pricing approach</li>
+          <li>Often popular or mass-market titles</li>
+        </ul>
+      </div>
+      {% elif cluster_id == 1 %}
+      <div class="interpretation-content">
+        <p><strong>Premium / High-Value Titles</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Higher priced, premium offerings</li>
+          <li>Target niche or specialized markets</li>
+          <li>Lower discount rates</li>
+          <li>Focus on value over volume</li>
+        </ul>
+      </div>
+      {% elif cluster_id == 2 %}
+      <div class="interpretation-content">
+        <p><strong>Bestseller Titles</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Strong ratings and review performance</li>
+          <li>Moderate to high pricing</li>
+          <li>Balanced discount strategy</li>
+          <li>High visibility and market presence</li>
+        </ul>
+      </div>
+      {% elif cluster_id == 3 %}
+      <div class="interpretation-content">
+        <p><strong>Regular / Moderate Sale Titles</strong></p>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          <li>Average pricing and discount levels</li>
+          <li>Steady but not exceptional performance</li>
+          <li>Broad market appeal</li>
+          <li>Consistent sales patterns</li>
+        </ul>
+      </div>
+      {% else %}
+      <div class="interpretation-content">
+        <p><strong>Unknown Cluster Type</strong></p>
+        <p>Check the cluster profile for Cluster {{ cluster_id }} to assign the appropriate business strategy.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Cluster Information Panel -->
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-info-circle"></i>
+    <h2>About Clustering</h2>
+  </div>
+  <div class="cluster-info">
+    <p>Our clustering model groups books into 4 distinct segments based on their pricing, ratings, reviews, and discount patterns:</p>
+    
+    <div class="cluster-types" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+      <div class="cluster-type-item">
+        <div class="cluster-badge cluster-0" style="margin-bottom: 0.5rem;">Cluster 0</div>
+        <h4>Deeply Discounted / Blockbuster Titles</h4>
+        <p style="font-size: 0.9rem; color: var(--gray);">High-volume, competitive pricing strategy</p>
+      </div>
+      
+      <div class="cluster-type-item">
+        <div class="cluster-badge cluster-1" style="margin-bottom: 0.5rem;">Cluster 1</div>
+        <h4>Premium / High-Value Titles</h4>
+        <p style="font-size: 0.9rem; color: var(--gray);">Niche market, value-focused offerings</p>
+      </div>
+      
+      <div class="cluster-type-item">
+        <div class="cluster-badge cluster-2" style="margin-bottom: 0.5rem;">Cluster 2</div>
+        <h4>Bestseller Titles</h4>
+        <p style="font-size: 0.9rem; color: var(--gray);">High performance, balanced strategy</p>
+      </div>
+      
+      <div class="cluster-type-item">
+        <div class="cluster-badge cluster-3" style="margin-bottom: 0.5rem;">Cluster 3</div>
+        <h4>Regular / Moderate Sale Titles</h4>
+        <p style="font-size: 0.9rem; color: var(--gray);">Steady performers, broad appeal</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
